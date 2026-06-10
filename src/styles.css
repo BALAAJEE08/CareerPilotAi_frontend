@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+
+body{
+ margin:0;
+ min-height:100vh;
+ background:linear-gradient(135deg,#020617,#0f172a,#111827);
+ color:#f8fafc;
+}
+
+@layer components{
+ .glass{@apply border border-white/10 bg-white/5 shadow-2xl backdrop-blur-2xl;}
+ .btn{@apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-300;}
+ .btn-primary{@apply btn text-white; background:linear-gradient(90deg,#06b6d4,#3b82f6,#8b5cf6);}
+ .btn-secondary{@apply btn border border-white/10 bg-white/5 text-white;}
+ .input{@apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white;}
+}
