@@ -1,37 +1,20 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  CartesianGrid,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
-  FileText,
-  TrendingUp,
-  Briefcase,
-  ArrowRight,
-} from "lucide-react";
-
+import {ResponsiveContainer, BarChart,Bar, CartesianGrid, Tooltip, XAxis, YAxis,} from "recharts";
+import { FileText, TrendingUp, Briefcase, ArrowRight } from "lucide-react";
 import api from "../services/api";
 import EmptyState from "../components/EmptyState";
 
 const Dashboard = () => {
   const [resumes, setResumes] = useState([]);
   const [analytics, setAnalytics] = useState([]);
-
   useEffect(() => {
-    Promise.all([
-      api.get("/resumes"),
-      api.get("/jobs/analytics"),
-    ]).then(([resumeRes, jobRes]) => {
-      setResumes(resumeRes.data.resumes);
-      setAnalytics(jobRes.data.analytics);
-    });
+    Promise.all([api.get("/resumes"), api.get("/jobs/analytics")]).then(
+      ([resumeRes, jobRes]) => {
+        setResumes(resumeRes.data.resumes);
+        setAnalytics(jobRes.data.analytics);
+      },
+    );
   }, []);
 
   const latestScore = resumes[0]?.atsScore || 0;
@@ -49,9 +32,9 @@ const Dashboard = () => {
               Dashboard Overview
             </span>
           </h1>
-
           <p className="mt-3 text-slate-400">
-            Track resume performance, ATS scores, and job applications in one place.
+            Track resume performance, ATS scores, and job applications in one
+            place.
           </p>
         </div>
       </div>
@@ -104,9 +87,7 @@ const Dashboard = () => {
                       {resume.fileName}
                     </h3>
 
-                    <p className="text-sm text-slate-400">
-                      Resume Analysis
-                    </p>
+                    <p className="text-sm text-slate-400">Resume Analysis</p>
                   </div>
 
                   <div className="flex items-center gap-3">
@@ -132,35 +113,20 @@ const Dashboard = () => {
 
         {/* Chart */}
         <section className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
-          <h2 className="text-xl font-bold text-white">
-            Application Pipeline
-          </h2>
+          <h2 className="text-xl font-bold text-white">Application Pipeline</h2>
 
           <div className="mt-6 h-80">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={analytics}>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="#334155"
-                />
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
 
-                <XAxis
-                  dataKey="status"
-                  stroke="#94A3B8"
-                />
+                <XAxis dataKey="status" stroke="#94A3B8" />
 
-                <YAxis
-                  allowDecimals={false}
-                  stroke="#94A3B8"
-                />
+                <YAxis allowDecimals={false} stroke="#94A3B8" />
 
                 <Tooltip />
 
-                <Bar
-                  dataKey="count"
-                  fill="#06B6D4"
-                  radius={[12, 12, 0, 0]}
-                />
+                <Bar dataKey="count" fill="#06B6D4" radius={[12, 12, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
