@@ -1,56 +1,129 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import toast from 'react-hot-toast';
-import api from '../services/api';
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
+import api from "../services/api";
 
-const AuthContext = createContext(null);
+const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('careerpilot_user') || 'null'));
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem("careerpilot_user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+
   const [loading, setLoading] = useState(false);
 
-  const persist = (payload) => {
-    localStorage.setItem('careerpilot_token', payload.token);
-    localStorage.setItem('careerpilot_user', JSON.stringify(payload.user));
-    setUser(payload.user);
+  // Save token and user
+  const persist = (data) => {
+    localStorage.setItem("careerpilot_token", data.token);
+    localStorage.setItem("careerpilot_user", JSON.stringify(data.user));
+    setUser(data.user);
   };
 
-  const login = async (form) => {
-    const { data } = await api.post('/auth/login', form);
-    persist(data);
-    toast.success('Welcome back');
-  };
-
-  const register = async (form) => {
-    const { data } = await api.post('/auth/register', form);
-    persist(data);
-    toast.success('Account created');
-  };
-
-  const logout = () => {
-    localStorage.removeItem('careerpilot_token');
-    localStorage.removeItem('careerpilot_user');
-    setUser(null);
-    toast.success('Logged out');
-  };
-
-  const refreshProfile = async () => {
-    if (!localStorage.getItem('careerpilot_token')) return;
-    setLoading(true);
+  // Register
+  const register = async (formData) => {
     try {
-      const { data } = await api.get('/auth/profile');
-      localStorage.setItem('careerpilot_user', JSON.stringify(data.user));
+      setLoading(true);
+
+      const { data } = await api.post("/auth/register", formData);
+
+      persist(data);
+
+      toast.success("Account created successfully");
+
+      return data;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Registration failed"
+      );
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Login
+  const login = async (formData) => {
+    try {
+      setLoading(true);
+
+      const { data } = await api.post("/auth/login", formData);
+
+      persist(data);
+
+      toast.success("Login successful");
+
+      return data;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Login failed"
+      );
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Logout
+  const logout = () => {
+    localStorage.removeItem("careerpilot_token");
+    localStorage.removeItem("careerpilot_user");
+
+    setUser(null);
+
+    toast.success("Logged out successfully");
+  };
+
+  // Get Profile
+  const refreshProfile = async () => {
+    const token = localStorage.getItem("careerpilot_token");
+
+    if (!token) return;
+
+    try {
+      setLoading(true);
+
+      const { data } = await api.get("/auth/profile");
+
+      localStorage.setItem(
+        "careerpilot_user",
+        JSON.stringify(data.user)
+      );
+
       setUser(data.user);
+    } catch (error) {
+      console.error("Profile fetch error:", error);
+      logout();
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    refreshProfile().catch(() => logout());
+    refreshProfile();
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout, setUser, refreshProfile }), [user, loading]);
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      register,
+      login,
+      logout,
+      refreshProfile,
+      setUser,
+    }),
+    [user, loading]
+  );
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+  return useContext(AuthContext);
+};
+
+export default AuthContext;
